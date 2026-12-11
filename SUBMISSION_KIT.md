@@ -25,6 +25,7 @@
 
 - **Live Vercel URL:** https://solpulse-coingecko.vercel.app
 - **Public GitHub Repo:** https://github.com/AYYAPPARAYUDU/solpulse-coingecko
+- **Published YouTube Demo:** https://youtu.be/QQy3RfhLKE8
 
 ## Pre-Submission Checklist
 
@@ -32,9 +33,9 @@
 - [x] Run `node --test tests/solpulse.test.mjs` and confirm all 9/9 tests pass.
 - [x] Verify CoinGecko badge shows `Live CoinGecko API` on fresh load and gracefully degrades if rate-limited.
 - [x] Test preset address (`2ojv9BAiHUrvsm9gxDe7fJSzbNZSJcxZvf8dqmWGHG8S`) and theme toggle in Chrome.
-- [ ] Upload demo video (`solpulse-demo.webm` or narrated `<= 3:00` video) to YouTube/Loom.
+- [x] Upload demo video (`solpulse-demo.webm`) cleanly to YouTube (`https://youtu.be/QQy3RfhLKE8`).
 - [x] Push repo to public GitHub (`https://github.com/AYYAPPARAYUDU/solpulse-coingecko`).
-- [ ] Sign in to Superteam Earn (`https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data`) and submit Live URL + Repo URL + Video URL before **Dec 15, 2026**.
+- [ ] Sign in to Superteam Earn (`https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data`) and submit Live URL + Repo URL + Video URL (`https://youtu.be/QQy3RfhLKE8`) before **Dec 15, 2026**.
 
 ---
 
