@@ -184,9 +184,23 @@ async function callSolanaRpc(endpointUrl, method, params, fetchImpl) {
 /**
  * Queries live SOL balance and SPL Token accounts (read-only) with fallback RPC support.
  */
+function defaultBrowserEndpoints() {
+  if (typeof window !== 'undefined' && /^https?:$/.test(window.location?.protocol || '')) {
+    return [
+      {
+        url: '/api/solana-rpc',
+        label: 'Solana Mainnet RPC',
+        isFallback: false
+      },
+      ...SOLANA_RPC_ENDPOINTS
+    ];
+  }
+  return SOLANA_RPC_ENDPOINTS;
+}
+
 export async function fetchWalletHoldings(
   address,
-  { endpoints = SOLANA_RPC_ENDPOINTS, fetchImpl = globalThis.fetch } = {}
+  { endpoints = defaultBrowserEndpoints(), fetchImpl = globalThis.fetch } = {}
 ) {
   const cleanAddress = typeof address === 'string' ? address.trim() : '';
   if (!isValidSolanaAddress(cleanAddress)) {
