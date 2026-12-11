@@ -1,0 +1,23 @@
+{
+  "name": "solpulse-coingecko-app",
+  "version": "1.0.0",
+  "description": "SolPulse — Long-Tail Solana Token Radar, Live Read-Only SPL Portfolio Valuator, and Solana Pay / Blink Card Builder powered by CoinGecko Public API v3 and Solana Mainnet JSON-RPC.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/solpulse.test.mjs",
+    "serve": "node -e \"import('node:http').then(({default:h})=>import('node:fs').then(f=>import('node:path').then(p=>{const m={'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml'};h.createServer((q,s)=>{let u=(q.url||'/').split('?')[0];if(u==='/')u='/index.html';const fp=p.join(process.cwd(),u);f.readFile(fp,(e,d)=>{if(e){s.writeHead(404);s.end('Not Found');return;}s.writeHead(200,{'Content-Type':m[p.extname(fp)]||'application/octet-stream'});s.end(d);});}).listen(4173,()=>console.log('SolPulse running at http://localhost:4173'));})))\""
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "superteam",
+    "spl-token",
+    "solana-pay",
+    "blinks",
+    "portfolio"
+  ],
+  "license": "MIT"
+}

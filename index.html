@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolPulse — Long-Tail Solana Radar, Live Portfolio Valuator &amp; Solana Pay Studio</title>
+  <meta name="description" content="Zero-cost consumer Solana analytics app powered by CoinGecko Public API v3 and Solana Mainnet JSON-RPC. Explore long-tail tokens, value live SPL portfolios, and build unsigned Solana Pay &amp; Blink cards." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%239945FF'/%3E%3Cstop offset='100%25' stop-color='%2319FB9B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b1020'/%3E%3Cpath d='M16 40 L26 24 L35 34 L48 18' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='48' cy='18' r='4' fill='%2319FB9B'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#9945FF" />
+                <stop offset="100%" stop-color="#19FB9B" />
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="10" fill="#0d1326" stroke="rgba(255,255,255,0.12)" />
+            <path d="M9 26 L16 15 L22 21 L31 11" fill="none" stroke="url(#logoGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="31" cy="11" r="2.6" fill="#19FB9B" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">SolPulse</span>
+          <span class="brand-subtitle">CoinGecko &times; Solana Consumer Radar</span>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="Primary sections">
+        <a href="#radar-section">Token Radar</a>
+        <a href="#portfolio-section">Portfolio Valuator</a>
+        <a href="#pay-section">Solana Pay &amp; Swap</a>
+      </nav>
+
+      <div class="header-controls">
+        <span id="cg-status-badge" class="status-pill status-neutral" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="cg-status-text">Loading CoinGecko...</span>
+        </span>
+        <button id="refresh-all-btn" type="button" class="btn btn-ghost btn-sm" title="Refresh live CoinGecko prices">
+          Refresh
+        </button>
+        <button id="theme-toggle-btn" type="button" class="btn btn-ghost btn-sm" aria-pressed="true" aria-label="Toggle dark or light theme">
+          <span id="theme-toggle-label">Light Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-stack">
+    <!-- Hero + KPI Summary -->
+    <section class="hero-card" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">100% Free &amp; Read-Only &middot; CoinGecko Public API v3 + Solana Mainnet RPC</div>
+        <h1 id="hero-heading">Discover Long-Tail Solana Movers &amp; Value Any Wallet Live</h1>
+        <p class="hero-desc">
+          Track Solana ecosystem tokens with 7-day sparklines and volume-to-mcap velocity, inspect live read-only SPL holdings with concentration risk scoring, and simulate cross-rate swaps or unsigned Solana Pay &amp; Blink cards.
+        </p>
+      </div>
+      <div class="kpi-grid" aria-label="Market telemetry summary">
+        <div class="kpi-tile">
+          <span class="kpi-label">Tracked Slice MCap</span>
+          <strong id="kpi-total-mcap" class="kpi-value">—</strong>
+          <span id="kpi-updated-at" class="kpi-sub">Syncing...</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">24h Volume &amp; Turnover</span>
+          <strong id="kpi-total-vol" class="kpi-value">—</strong>
+          <span id="kpi-avg-turnover" class="kpi-sub">Avg Vol/MCap: —</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Top 24h Mover</span>
+          <strong id="kpi-top-mover" class="kpi-value">—</strong>
+          <span id="kpi-top-mover-delta" class="kpi-sub">—</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Long-Tail (&lt;$500M)</span>
+          <strong id="kpi-longtail-count" class="kpi-value">—</strong>
+          <span id="kpi-micro-count" class="kpi-sub">Micro-cap (&lt;$100M): —</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Long-Tail Solana Token Radar -->
+    <section id="radar-section" class="panel" aria-labelledby="radar-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="radar-heading">1. Long-Tail Solana Token Radar</h2>
+          <p class="panel-sub">Filter Solana ecosystem leaders and long-tail micro-caps by momentum, liquidity turnover, and 7-day price trajectory.</p>
+        </div>
+        <div class="tier-switcher" role="group" aria-label="Market cap tier pages">
+          <button type="button" class="tier-btn is-active" data-page="1">Top 24 (P1)</button>
+          <button type="button" class="tier-btn" data-page="2">Mid-Tail (P2)</button>
+          <button type="button" class="tier-btn" data-page="3">Deep Long-Tail (P3)</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <label for="radar-search" class="sr-only">Search Solana tokens</label>
+          <input id="radar-search" type="search" class="input" placeholder="Search symbol or name (e.g., SOL, BONK, JUP, ORCA)..." autocomplete="off" />
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="Token filters">
+          <button type="button" class="pill-btn is-active" data-filter="all">All</button>
+          <button type="button" class="pill-btn" data-filter="gainers">Gainers (24h)</button>
+          <button type="button" class="pill-btn" data-filter="losers">Losers (24h)</button>
+          <button type="button" class="pill-btn" data-filter="longtail">Long-Tail (&lt;$500M)</button>
+          <button type="button" class="pill-btn" data-filter="micro">Micro-Cap (&lt;$100M)</button>
+        </div>
+
+        <div class="sort-wrap">
+          <label for="radar-sort" class="sr-only">Sort tokens</label>
+          <select id="radar-sort" class="select">
+            <option value="mcap_desc">Sort: Market Cap &darr;</option>
+            <option value="change24_desc">Sort: 24h Gainers &darr;</option>
+            <option value="change7d_desc">Sort: 7d Trend &darr;</option>
+            <option value="turnover_desc">Sort: Vol / MCap &darr;</option>
+            <option value="price_desc">Sort: Price &darr;</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="radar-meta-note" class="meta-note" aria-live="polite"></div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Token</th>
+              <th scope="col" class="num">Price (USD)</th>
+              <th scope="col" class="num">24h %</th>
+              <th scope="col" class="num">7d %</th>
+              <th scope="col" class="num">Market Cap</th>
+              <th scope="col" class="num">Vol / MCap</th>
+              <th scope="col">7d Sparkline</th>
+              <th scope="col" class="num">Action</th>
+            </tr>
+          </thead>
+          <tbody id="radar-tbody">
+            <tr>
+              <td colspan="9" class="empty-cell">Loading Solana ecosystem market data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2: Live Solana Wallet / Address Portfolio Valuator -->
+    <section id="portfolio-section" class="panel" aria-labelledby="portfolio-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="portfolio-heading">2. Live Solana Wallet &amp; Portfolio Valuator</h2>
+          <p class="panel-sub">Connect Phantom/Solflare (read-only) or paste any Solana Mainnet address to value SOL &amp; 12 top SPL mints via CoinGecko live prices.</p>
+        </div>
+        <span id="rpc-status-badge" class="status-pill status-neutral" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="rpc-status-text">Mainnet RPC Ready</span>
+        </span>
+      </div>
+
+      <div class="wallet-controls">
+        <form id="wallet-form" class="wallet-form" novalidate>
+          <label for="wallet-address-input" class="sr-only">Solana wallet public address</label>
+          <input id="wallet-address-input" type="text" class="input mono" placeholder="Paste any Solana Mainnet address (Base58, 32-44 chars)..." autocomplete="off" spellcheck="false" />
+          <button id="analyze-wallet-btn" type="submit" class="btn btn-primary">Valuate Portfolio</button>
+          <button id="connect-wallet-btn" type="button" class="btn btn-secondary">Connect Phantom / Solflare</button>
+        </form>
+
+        <div class="preset-row" aria-label="One-click public Solana address presets">
+          <span class="preset-label">Try public addresses:</span>
+          <div id="preset-buttons" class="preset-buttons"></div>
+        </div>
+
+        <div id="wallet-feedback" class="feedback-banner" role="alert" hidden></div>
+      </div>
+
+      <div class="portfolio-grid">
+        <div class="donut-card">
+          <div id="portfolio-donut-container" class="donut-container"></div>
+          <div class="risk-box">
+            <div class="risk-header">
+              <span>Concentration Risk (HHI)</span>
+              <strong id="concentration-score">—</strong>
+            </div>
+            <div class="risk-track" aria-hidden="true">
+              <div id="concentration-bar" class="risk-fill" style="width: 0%"></div>
+            </div>
+            <div class="risk-footer">
+              <span id="concentration-label" class="risk-badge">Awaiting wallet query</span>
+              <span id="unmapped-note" class="unmapped-note"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="holdings-card">
+          <div class="holdings-header">
+            <div>
+              <span class="kpi-label">Active Address</span>
+              <div id="active-wallet-display" class="mono active-addr">None loaded</div>
+            </div>
+            <button id="use-in-pay-btn" type="button" class="btn btn-ghost btn-sm" disabled>
+              Use as Pay Recipient &rarr;
+            </button>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table compact">
+              <thead>
+                <tr>
+                  <th scope="col">Asset</th>
+                  <th scope="col" class="num">Balance</th>
+                  <th scope="col" class="num">Price</th>
+                  <th scope="col" class="num">24h %</th>
+                  <th scope="col" class="num">USD Value</th>
+                  <th scope="col" class="num">Share</th>
+                </tr>
+              </thead>
+              <tbody id="holdings-tbody">
+                <tr>
+                  <td colspan="6" class="empty-cell">Select a preset address, paste any Solana public key, or connect Phantom/Solflare.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Solana Pay / Blink QR & Swap Quote Card Builder -->
+    <section id="pay-section" class="panel" aria-labelledby="pay-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="pay-heading">3. Solana Pay / Blink Card &amp; Cross-Rate Quote Simulator</h2>
+          <p class="panel-sub">Simulate live CoinGecko token cross-rates and generate clean unsigned Solana Pay URIs &amp; Blink metadata previews.</p>
+        </div>
+        <span class="safety-pill">Unsigned Simulation &middot; Zero Custody &middot; Zero Keys</span>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Left: Cross-Rate Swap Quote Simulator -->
+        <div class="studio-card">
+          <div class="studio-card-head">
+            <h3>CoinGecko Cross-Rate Quote Simulator</h3>
+            <span class="tag">Spot Reference</span>
+          </div>
+
+          <div class="swap-box">
+            <div class="field-row">
+              <div class="field">
+                <label for="swap-from-amount">You Simulate Sending</label>
+                <input id="swap-from-amount" type="number" min="0" step="any" value="2.5" class="input mono" />
+              </div>
+              <div class="field">
+                <label for="swap-from-token">From Token</label>
+                <select id="swap-from-token" class="select"></select>
+              </div>
+            </div>
+
+            <div class="swap-divider">
+              <button id="swap-flip-btn" type="button" class="btn btn-ghost btn-sm" aria-label="Flip swap tokens">&#8645; Flip Pair</button>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="swap-to-output">Estimated Output</label>
+                <input id="swap-to-output" type="text" class="input mono" readonly aria-live="polite" />
+              </div>
+              <div class="field">
+                <label for="swap-to-token">To Token</label>
+                <select id="swap-to-token" class="select"></select>
+              </div>
+            </div>
+          </div>
+
+          <div id="swap-quote-details" class="quote-summary" aria-live="polite"></div>
+
+          <div class="studio-actions">
+            <button id="apply-quote-to-pay-btn" type="button" class="btn btn-secondary">
+              Load Quote into Solana Pay Card &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Solana Pay / Blink QR Builder -->
+        <div class="studio-card">
+          <div class="studio-card-head">
+            <h3>Unsigned Solana Pay &amp; Blink Card Builder</h3>
+            <span class="tag">Read-Only URI</span>
+          </div>
+
+          <div class="pay-builder-layout">
+            <form id="pay-form" class="pay-fields" novalidate>
+              <div class="field">
+                <label for="pay-recipient">Recipient Public Address</label>
+                <input id="pay-recipient" type="text" class="input mono" placeholder="Solana Base58 recipient address" spellcheck="false" />
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="pay-amount">Amount</label>
+                  <input id="pay-amount" type="number" min="0" step="any" value="1" class="input mono" />
+                </div>
+                <div class="field">
+                  <label for="pay-token">Asset (SOL / SPL)</label>
+                  <select id="pay-token" class="select"></select>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="pay-label">Label</label>
+                  <input id="pay-label" type="text" class="input" value="SolPulse Tip" maxlength="60" />
+                </div>
+                <div class="field">
+                  <label for="pay-memo">Memo (Optional)</label>
+                  <input id="pay-memo" type="text" class="input" value="Powered by CoinGecko" maxlength="64" />
+                </div>
+              </div>
+            </form>
+
+            <div class="qr-preview-col">
+              <div id="pay-qr-container" class="qr-frame"></div>
+              <span class="qr-caption">QR-style SVG Preview (Unsigned)</span>
+            </div>
+          </div>
+
+          <div id="pay-error" class="feedback-banner" role="alert" hidden></div>
+
+          <div class="uri-box">
+            <label for="pay-uri-output" class="kpi-label">Generated Solana Pay URI</label>
+            <div class="uri-row">
+              <input id="pay-uri-output" type="text" class="input mono" readonly />
+              <button id="copy-pay-uri-btn" type="button" class="btn btn-primary btn-sm">Copy URI</button>
+              <a id="open-pay-uri-link" class="btn btn-ghost btn-sm" href="#pay-section">Open Wallet</a>
+            </div>
+          </div>
+
+          <details class="blink-details">
+            <summary>View Unsigned Solana Blink / Action Metadata Preview (JSON)</summary>
+            <pre id="blink-json-preview" class="code-block"></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>SolPulse &mdash; Built for Superteam Long Tail: Consumer Apps with CoinGecko Data (₹0 Public Stack).</span>
+      <span>Market data by CoinGecko Public API v3 &middot; Chain state via Solana Mainnet JSON-RPC (Read-Only).</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
